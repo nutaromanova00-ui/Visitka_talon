@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Анна Романова · охота на баги</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="ticket">
+    <!-- верхняя перфорация строго в границах билета -->
+    <div class="perforation-strip perforation-top"></div>
+    
+    <div class="ticket-content">
+        <div class="ticket-header">
+            <div class="badge-ticket">🐞 БИЛЕТ НА БАГ 🎫</div>
+            <img src="avatar.jpg" alt="Анна Романова" class="avatar" onerror="this.src='https://via.placeholder.com/68x68?text=ФОТО'">
+        </div>
+
+        <div class="name">Анна Романова</div>
+        <div class="profession">ручной тестировщик</div>
+        <div class="tagline">
+            → ломаю системы, нахожу уязвимости<br>
+            → баг-репорт без жалости, только факты
+        </div>
+
+        <div class="contacts">
+            <a href="https://t.me/Idi_Otta" target="_blank" rel="noopener noreferrer" class="contact-item">
+                <div class="contact-icon">📱</div>
+                <div class="contact-info">
+                    <div class="contact-label">телеграм</div>
+                    <div>@Idi_Otta</div>
+                </div>
+            </a>
+            <a href="mailto:romanova.nyut@yandex.ru" class="contact-item">
+                <div class="contact-icon">✉️</div>
+                <div class="contact-info">
+                    <div class="contact-label">почта для багов</div>
+                    <div>romanova.nyut@yandex.ru</div>
+                </div>
+            </a>
+            <div class="contact-item" style="cursor:default">
+                <div class="contact-icon">🎯</div>
+                <div class="contact-info">
+                    <div class="contact-label">охота на баги</div>
+                    <div>начинается</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- средняя перфорация -->
+        <div class="separator-perf"></div>
+
+        <!-- ОТРЫВАЕМАЯ ЧАСТЬ: БАГ-КУПОН -->
+        <div id="bugCouponWrapper" style="position: relative;">
+            <div id="bugCoupon" class="bug-coupon">
+                <div class="bug-text">
+                    <span>🐞</span> БАГ-ТАЛОН
+                </div>
+                <button id="catchBugBtn" class="catch-button">🔍 поймать баг</button>
+            </div>
+        </div>
+
+        <div class="separator-perf" style="margin: 12px 0 8px;"></div>
+
+        <div class="footer-note">
+            <span>✧ охота на баги начинается ✧</span>
+            <span>#ручной_тест</span>
+        </div>
+    </div>
+
+    <!-- нижняя перфорация (идентична верхней, внутри периметра) -->
+    <div class="perforation-strip perforation-bottom"></div>
+</div>
+
+<div id="toastMessage" class="toast-msg">⚡ баг пойман! готовь репорт</div>
+
+<script>
+    (function() {
+        const catchBtn = document.getElementById('catchBugBtn');
+        const couponWrapper = document.getElementById('bugCouponWrapper');
+        let originalCoupon = document.getElementById('bugCoupon');
+        const toast = document.getElementById('toastMessage');
+        let toastTimeout = null;
+
+        function showToast(text, isLong = false) {
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toast.textContent = text || '🐞 баг обнаружен! отрываю талон...';
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, isLong ? 3000 : 2500);
+        }
+
+        function tearOffBug() {
+            if (!originalCoupon || originalCoupon.classList.contains('ripped-off')) return;
+
+            originalCoupon.classList.add('ripped-off');
+            if (navigator.vibrate) navigator.vibrate(50);
+
+            const bugMessages = [
+                "🐞 БАГ ОТОРВАН! Шаги воспроизведения: кликни сюда, потом сюда — баг на surface.",
+                "📋 чек-лист пройден: критический баг в авторизации. Репорт готов.",
+                "🧨 нашла баг в поле 'имя' — не принимает кириллицу. Охота идёт!",
+                "⚡ баг-талон активирован. Найдена ошибка 500 при отправке формы.",
+                "🔥 регресс-проверка: баг вернулся через 2 спринта. Отрываю повторно!",
+                "🐞 поймала edge-case: вылетает при скролле. Репорт + видео лог."
+            ];
+            const randomMsg = bugMessages[Math.floor(Math.random() * bugMessages.length)];
+            showToast(randomMsg, true);
+
+            setTimeout(() => {
+                if (couponWrapper && originalCoupon) {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'tear-placeholder';
+                    placeholder.innerHTML = '🧾 БАГ ОТОРВАН · ТАЛОН ИСПОЛЬЗОВАН<br>🔁 обнови страницу, чтобы поймать новый баг';
+                    originalCoupon.remove();
+                    couponWrapper.appendChild(placeholder);
+                    originalCoupon = null;
+                }
+            }, 480);
+        }
+
+        if (catchBtn) {
+            catchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (originalCoupon && !originalCoupon.classList.contains('ripped-off')) {
+                    tearOffBug();
+                } else {
+                    showToast("❌ баг-талон уже оторван! Обнови страницу для новой охоты.", false);
+                }
+            });
+        }
+
+        if (originalCoupon) {
+            originalCoupon.addEventListener('click', (e) => {
+                if (e.target === catchBtn || catchBtn.contains(e.target)) return;
+                if (originalCoupon && !originalCoupon.classList.contains('ripped-off')) {
+                    tearOffBug();
+                }
+            });
+        }
+
+        console.log("%c🎫 Анна Романова · ручной тестировщик · охота на баги", "color: #4f4f4f; font-size: 13px; font-weight: bold;");
+        
+        const tgLink = document.querySelector('a[href*="t.me/Idi_Otta"]');
+        if (tgLink) {
+            tgLink.addEventListener('click', () => {
+                showToast("📲 пиши в телеграм — будем баги вместе искать!", false);
+            });
+        }
+        const mailLink = document.querySelector('a[href^="mailto:romanova.nyut"]');
+        if (mailLink) {
+            mailLink.addEventListener('click', () => {
+                showToast("✉️ кидай баг-репорт с окружением, разберёмся", false);
+            });
+        }
+    })();
+</script>
+</body>
+</html>
